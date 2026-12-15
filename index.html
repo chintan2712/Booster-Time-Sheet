@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Booster Timesheet Automation</title>
+    <title>Booster Timesheet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
@@ -308,13 +308,151 @@
             padding-right: 38px !important;
         }
         select option { background-color: #121216; color: #fde68a; }
+        #month:disabled, #year:disabled, #period:disabled {
+            cursor: not-allowed; opacity: 1; color: rgba(253,230,138,.75);
+            background-color: rgba(233,196,92,.07); background-image: none;
+            border-style: dashed; border-color: rgba(233,196,92,.3); padding-right: 12px !important;
+        }
         select, input[type="number"], input[type="file"] {
             font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
         }
         textarea::placeholder { color: rgba(252,211,77,.35); }
+
+        /* ---------- Hero theme ---------- */
+        #heroSky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .hero-rays {
+            position: fixed; left: 50%; top: 110px; width: 1700px; height: 1700px; margin: -850px 0 0 -850px;
+            z-index: 0; pointer-events: none;
+            background: repeating-conic-gradient(rgba(233,180,60,.085) 0deg 9deg, transparent 9deg 24deg);
+            -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+            mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+            animation: raysTurn 120s linear infinite;
+        }
+        @keyframes raysTurn { to { transform: rotate(360deg); } }
+
+        .hero-crest { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 14px; }
+        .hero-crest svg { width: 92px; height: 100px; filter: drop-shadow(0 0 16px rgba(243,190,60,.6)); }
+        .hero-crest .chev { animation: chevPower 1.8s ease-in-out infinite; }
+        .hero-crest .chev:nth-of-type(2) { animation-delay: -.3s; }
+        .hero-crest .chev:nth-of-type(3) { animation-delay: -.6s; }
+        @keyframes chevPower { 0%, 100% { opacity: .55; } 40% { opacity: 1; } }
+        .hero-wing { display: grid; gap: 7px; width: min(24vw, 200px); }
+        .hero-wing i { height: 5px; background: linear-gradient(90deg, transparent, #d9a521); transform: skewX(-35deg); }
+        .hero-wing i:nth-child(2) { width: 76%; margin-left: 24%; opacity: .75; }
+        .hero-wing i:nth-child(3) { width: 50%; margin-left: 50%; opacity: .5; }
+        .hero-wing.right { transform: scaleX(-1); }
+        .title-hero {
+            font-family: 'Orbitron', 'Inter', sans-serif; font-size: clamp(30px, 5.6vw, 56px);
+            font-style: italic; line-height: 1.1; text-transform: uppercase;
+            background: linear-gradient(180deg, #fff8dc 8%, #f3cd5f 46%, #8a5a0c 53%, #f7d774 92%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 3px 0 rgba(70,42,4,.9)) drop-shadow(0 0 22px rgba(243,190,60,.45));
+        }
+
+        /* Armour plate: cut corners with a forged gold edge */
+        .armor-wrap { position: relative; }
+        .armor-wrap::before {
+            content: ''; position: absolute; inset: 14px; z-index: -1; pointer-events: none;
+            background: rgba(217,164,32,.34); filter: blur(46px);
+        }
+        .armor {
+            --cut: 34px; --edge: 3px;
+            clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+        }
+        .armor::after {
+            content: ''; position: absolute; inset: 0; z-index: 25; pointer-events: none;
+            --in: calc(var(--cut) + 1.24px);
+            background: linear-gradient(135deg, #fff3c4, #d9a521 14%, #6b4708 34%, #e9c45c 52%, #6b4708 70%, #d9a521 88%, #fff3c4);
+            clip-path: polygon(evenodd,
+                var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut), var(--cut) 0,
+                var(--in) var(--edge), calc(100% - var(--in)) var(--edge), calc(100% - var(--edge)) var(--in), calc(100% - var(--edge)) calc(100% - var(--in)), calc(100% - var(--in)) calc(100% - var(--edge)), var(--in) calc(100% - var(--edge)), var(--edge) calc(100% - var(--in)), var(--edge) var(--in), var(--in) var(--edge));
+        }
+        .armor .hud-bar { padding-left: 46px; padding-right: 46px; }
+        .armor .section-card h2 { font-family: 'Orbitron', 'Inter', sans-serif; font-weight: 900; font-style: italic; letter-spacing: .12em; }
+        .armor .accent-bar {
+            width: 26px; height: 34px; border-radius: 0; flex: none;
+            clip-path: polygon(36% 0, 62% 0, 26% 100%, 0 100%, 36% 0, 74% 0, 100% 0, 64% 100%, 38% 100%, 74% 0);
+        }
+
+        /* ---------- Work item / manual tabs ---------- */
+        .task-tabs { display: flex; gap: 6px; border-bottom: 2px solid rgba(233,196,92,.45); }
+        .task-tab {
+            display: inline-flex; align-items: center; gap: 10px; padding: 11px 26px 10px 18px; cursor: pointer; border: 0;
+            font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700;
+            letter-spacing: .14em; text-transform: uppercase; color: rgba(253,230,138,.7); background: rgba(233,196,92,.09);
+            clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 100%, 0 100%);
+            transition: background-color .2s ease, color .2s ease;
+        }
+        .task-tab:hover { background: rgba(233,196,92,.2); color: #fde68a; }
+        .task-tab[aria-selected="true"] { background: linear-gradient(90deg, #fcd34d, #d9a521); color: #2b1a02; }
+        .task-tab:focus-visible { outline: 2px solid #fff3c4; outline-offset: -4px; }
+        .tab-count { min-width: 20px; padding: 1px 6px; text-align: center; letter-spacing: 0; background: rgba(0,0,0,.28); border-radius: 3px; }
+        @media (max-width: 520px) {
+            .task-tab { flex: 1; padding: 10px 18px 9px 10px; font-size: 11px; letter-spacing: .04em; gap: 6px; }
+            .armor { --cut: 20px; }
+            .armor .hud-bar { padding-left: 26px; padding-right: 26px; }
+            .hero-crest svg { width: 70px; height: 76px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .hero-rays, .hero-crest .chev { animation: none; } }
+
+        /* ---------- Email gate + hero entrance ---------- */
+        body.gate-on { overflow: hidden; }
+        body.gate-on .rise { animation: none; opacity: 0; }
+        #gate {
+            position: fixed; inset: 0; z-index: 100; padding: 20px;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(ellipse 80% 60% at 50% 45%, #1d1606 0%, #0a0907 55%, #050506 100%);
+            font-family: 'JetBrains Mono', ui-monospace, monospace; color: #fde68a;
+        }
+        #gateCard {
+            position: relative; width: 100%; max-width: 460px; padding: 42px 34px 32px; text-align: center;
+            background: rgba(13,13,16,.92); border: 1px solid rgba(233,196,92,.45); border-radius: 12px;
+            box-shadow: 0 30px 80px rgba(0,0,0,.8), 0 0 60px -12px rgba(217,164,32,.45);
+            animation: rise .8s cubic-bezier(.22,1,.36,1) both;
+        }
+        #gateCard.implode { animation: implode .42s cubic-bezier(.6,0,.9,.4) forwards; }
+        @keyframes implode {
+            30% { transform: scale(1.05); filter: brightness(1.6); opacity: 1; }
+            100% { transform: scale(0) rotate(8deg); filter: brightness(5); opacity: 0; }
+        }
+        #gateCard.deny { animation: deny .4s ease; }
+        @keyframes deny { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+        #gate h2 { margin: 0 0 10px; font-family: 'Orbitron', 'Inter', sans-serif; font-size: 24px; font-weight: 900; letter-spacing: .08em; }
+        #gate p { margin: 0 0 24px; font-size: 12px; line-height: 1.6; color: rgba(253,230,138,.65); }
+        #gate label { display: block; margin-bottom: 8px; text-align: left; font-size: 11px; letter-spacing: .25em; color: rgba(253,230,138,.75); }
+        #gateEmail {
+            box-sizing: border-box; width: 100%; padding: 13px 15px; font: inherit; font-size: 16px; color: #fffbeb;
+            background: #121216; border: 1px solid rgba(233,196,92,.4); border-radius: 8px; outline: none;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+        #gateEmail:focus { border-color: #e9c45c; box-shadow: 0 0 0 4px rgba(233,196,92,.2); }
+        #gateEmail::placeholder { color: rgba(252,211,77,.35); }
+        #gateError { min-height: 18px; margin: 8px 0 12px; text-align: left; font-size: 12px; color: #fca5a5; }
+        #gateBtn {
+            width: 100%; padding: 14px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700;
+            letter-spacing: .3em; color: #451a03; background: linear-gradient(90deg, #fcd34d, #eab308, #d97706);
+            transition: filter .2s ease;
+        }
+        #gateBtn:hover, #gateBtn:focus-visible { filter: brightness(1.18); }
+        #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 110; cursor: pointer; }
     </style>
 </head>
-<body class="bg-stage min-h-screen font-sans text-amber-50 antialiased">
+<body class="gate-on bg-stage min-h-screen font-sans text-amber-50 antialiased">
+    <!-- Email gate -->
+    <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+        <form id="gateCard" novalidate>
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <h2 id="gateTitle" class="title-gold">IDENTIFY YOURSELF</h2>
+            <p>Enter your email ID and press ENTER to power up.</p>
+            <label for="gateEmail">EMAIL ID</label>
+            <input type="email" id="gateEmail" autocomplete="email" placeholder="name@company.com" aria-describedby="gateError">
+            <div id="gateError" role="alert"></div>
+            <button type="submit" id="gateBtn" class="hud-btn">ENTER</button>
+        </form>
+    </div>
+
+    <div class="hero-rays"></div>
+    <canvas id="heroSky"></canvas>
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
@@ -322,17 +460,33 @@
     <div id="cursorGlow"></div>
     <div class="scanline"></div>
 
-    <div class="relative z-10 mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <div id="app" class="relative z-10 mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <!-- Header -->
         <header class="rise rise-1 mb-9 text-center">
-            <h1 class="title-gold font-display text-4xl font-black tracking-[0.06em] sm:text-5xl">Booster Timesheet Automation</h1>
+            <div class="hero-crest" aria-hidden="true">
+                <span class="hero-wing"><i></i><i></i><i></i></span>
+                <svg viewBox="0 0 92 100">
+                    <defs>
+                        <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#d9a521"/><stop offset=".6" stop-color="#7a520a"/><stop offset="1" stop-color="#f3cd5f"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M46 2 89 26V74L46 98 3 74V26Z" fill="url(#crestGold)"/>
+                    <path d="M46 10 82 30V70L46 90 10 70V30Z" fill="#0d0b07"/>
+                    <path class="chev" d="M46 22 68 40V50L46 32 24 50V40Z" fill="#fff3c4"/>
+                    <path class="chev" d="M46 40 68 58V68L46 50 24 68V58Z" fill="#f3cd5f"/>
+                    <path class="chev" d="M46 58 60 69.500 46 79 32 69.500Z" fill="#d9a521"/>
+                </svg>
+                <span class="hero-wing right"><i></i><i></i><i></i></span>
+            </div>
+            <h1 class="title-hero font-display font-black tracking-[0.04em]">Booster Timesheet</h1>
             <p class="mx-auto mt-4 max-w-xl font-mono text-[11px] uppercase tracking-[0.3em] text-amber-200/60 sm:text-xs">Generate your Excel timesheet from Azure DevOps work items in seconds.</p>
         </header>
 
         <!-- Main card -->
-        <main class="gold-card rise rise-2 relative overflow-hidden rounded-xl bg-[#0d0d10]/95 shadow-2xl shadow-black/70 ring-1 ring-amber-500/40 backdrop-blur">
-            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-            <div class="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-amber-500/20 bg-black/50 px-6 py-2.5 sm:px-8">
+        <div class="armor-wrap rise rise-2">
+        <main class="armor relative overflow-hidden bg-[#0d0d10]">
+            <div class="hud-bar relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-amber-500/20 bg-black/50 px-6 py-2.5 sm:px-8">
                 <span class="font-mono text-[11px] tracking-[0.3em] text-amber-200/60">SYS // TIMESHEET.EXE</span>
                 <span class="flex items-center gap-3 sm:gap-4">
                     <span class="font-mono text-[11px] tracking-[0.3em] text-amber-200/60">MADE BY <span class="dev-name">CHINTAN RANKA</span></span>
@@ -360,11 +514,14 @@
                             <option value="">Select employee</option>
                             <option value="Chintan Ranka">Chintan Ranka</option>
                             <option value="Varun Joshi">Varun Joshi</option>
+                            <option value="Vanshika Sachdev">Vanshika Sachdev</option>
+                            <option value="Neha Gupta">Neha Gupta</option>
+                            <option value="Digpal Singh Rajput">Digpal Singh Rajput</option>
                         </select>
                     </div>
                     <div>
-                        <label for="month" class="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-amber-200/70">Month <span class="text-red-500">*</span></label>
-                        <select id="month" required class="w-full rounded-lg border border-amber-500/30 bg-[#121216] px-3.5 py-2.5 text-[15px] shadow-sm transition hover:border-amber-400/60 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20">
+                        <label for="month" class="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-amber-200/70">Month <span class="text-amber-200/50">(auto)</span></label>
+                        <select id="month" required disabled class="w-full rounded-lg border border-amber-500/30 bg-[#121216] px-3.5 py-2.5 text-[15px] shadow-sm transition hover:border-amber-400/60 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20">
                             <option value="">Select month</option>
                             <option value="0">January</option>
                             <option value="1">February</option>
@@ -381,12 +538,12 @@
                         </select>
                     </div>
                     <div>
-                        <label for="year" class="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-amber-200/70">Year <span class="text-red-500">*</span></label>
-                        <input type="number" id="year" min="2020" max="2030" step="1" required class="w-full rounded-lg border border-amber-500/30 bg-[#121216] px-3.5 py-2.5 text-[15px] shadow-sm transition hover:border-amber-400/60 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20">
+                        <label for="year" class="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-amber-200/70">Year <span class="text-amber-200/50">(auto)</span></label>
+                        <input type="number" id="year" min="2020" max="2030" step="1" required disabled class="w-full rounded-lg border border-amber-500/30 bg-[#121216] px-3.5 py-2.5 text-[15px] shadow-sm transition hover:border-amber-400/60 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20">
                     </div>
                     <div>
-                        <label for="period" class="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-amber-200/70">Period <span class="text-red-500">*</span></label>
-                        <select id="period" required class="w-full rounded-lg border border-amber-500/30 bg-[#121216] px-3.5 py-2.5 text-[15px] shadow-sm transition hover:border-amber-400/60 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20">
+                        <label for="period" class="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-amber-200/70">Period <span class="text-amber-200/50">(auto)</span></label>
+                        <select id="period" required disabled class="w-full rounded-lg border border-amber-500/30 bg-[#121216] px-3.5 py-2.5 text-[15px] shadow-sm transition hover:border-amber-400/60 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20">
                             <option value="">Select period</option>
                             <option value="1">1st Half (1st – 15th)</option>
                             <option value="2">2nd Half (16th – End)</option>
@@ -417,21 +574,31 @@
                 <div class="mb-6 flex items-center gap-3.5">
                     <span class="h-10 w-1.5 rounded-full accent-bar bg-gradient-to-b from-amber-300 via-yellow-600 to-amber-500"></span>
                     <div>
-                        <h2 class="font-mono text-base font-bold uppercase tracking-[0.22em] text-amber-100 sm:text-lg">Work Items</h2>
-                        <p class="font-mono text-xs text-amber-200/50">Paste Azure DevOps items, one per line</p>
+                        <h2 class="font-mono text-base font-bold uppercase tracking-[0.22em] text-amber-100 sm:text-lg">Tasks</h2>
+                        <p class="font-mono text-xs text-amber-200/50">Add work items, manual tasks, or both</p>
                     </div>
                 </div>
 
-                <label for="workItems" class="mb-2 block font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-amber-200/70">Azure DevOps Work Items</label>
-                <textarea id="workItems" spellcheck="false" class="nice-scroll min-h-[170px] w-full resize-y rounded-lg border border-amber-500/30 bg-black/40 px-4 py-3 font-mono text-sm leading-relaxed text-amber-50 shadow-sm transition hover:border-amber-400/60 focus:bg-[#141419] focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20" placeholder="Product Backlog Item 52324: [GfsgPartySyncJob] Use client PIR and RWT for Individual account holders
-Technical Debt 52335: [GfsgPartySyncJob] Allow Individual related-contact sync when PartyToAccount is missing from batch or re-upsert fails
+                <div class="task-tabs" role="tablist" aria-label="Type of entry">
+                    <button type="button" class="task-tab" role="tab" id="tabWork" aria-controls="panelWork" aria-selected="true">Work Items <span class="tab-count" id="countWork">0</span></button>
+                    <button type="button" class="task-tab" role="tab" id="tabManual" aria-controls="panelManual" aria-selected="false" tabindex="-1">Manual Tasks <span class="tab-count" id="countManual">0</span></button>
+                </div>
+                <div id="panelWork" role="tabpanel" aria-labelledby="tabWork">
+                    <textarea id="workItems" aria-label="Azure DevOps work items" spellcheck="false" class="nice-scroll min-h-[190px] w-full resize-y rounded-b-lg border border-t-0 border-amber-500/30 bg-black/40 px-4 py-3 font-mono text-sm leading-relaxed text-amber-50 shadow-sm transition hover:border-amber-400/60 focus:bg-[#141419] focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20" placeholder="Task 51987, Product Backlog Item 52108, Product Backlog Item 52109
+Product Backlog Item 52324: [GfsgPartySyncJob] Use client PIR and RWT for Individual account holders
 Bug 52340: Fix login issue on mobile"></textarea>
+                </div>
+                <div id="panelManual" role="tabpanel" aria-labelledby="tabManual" class="hidden">
+                    <textarea id="manualTasks" aria-label="Manual tasks" class="nice-scroll min-h-[190px] w-full resize-y rounded-b-lg border border-t-0 border-amber-500/30 bg-black/40 px-4 py-3 font-mono text-sm leading-relaxed text-amber-50 shadow-sm transition hover:border-amber-400/60 focus:bg-[#141419] focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20" placeholder="Requirement gathering, Client call, Sprint planning
+Prepared BRD for party sync"></textarea>
+                </div>
+                <div class="mt-2 font-mono text-xs text-amber-200/50">Enter = new entry. Comma = several tasks on the same day. Both tabs go into the timesheet.</div>
 
                 <label for="includeEffort" class="group mt-4 flex cursor-pointer items-center gap-3 rounded-md bg-amber-500/10 px-4 py-3.5 ring-1 ring-amber-500/30 transition hover:bg-amber-500/20">
                     <input type="checkbox" id="includeEffort" onchange="toggleEffortInput()" class="h-5 w-5 shrink-0 cursor-pointer accent-amber-600 transition group-hover:scale-110">
-                    <span class="text-sm font-medium text-amber-50">Specify effort (hours) for each work item manually</span>
+                    <span class="text-sm font-medium text-amber-50">Specify effort (hours) for each entry manually</span>
                 </label>
-                <div id="effortInfo" class="hidden mt-2.5 font-mono text-xs text-amber-200/50">After parsing, enter the hours for each work item in the preview below.</div>
+                <div id="effortInfo" class="hidden mt-2.5 font-mono text-xs text-amber-200/50">After parsing, enter the hours for each entry in the preview below.</div>
 
                 <div id="parseError" class="hidden"></div>
                 <div id="parseSuccess" class="hidden"></div>
@@ -470,6 +637,7 @@ Bug 52340: Fix login issue on mobile"></textarea>
                 </div>
             </section>
         </main>
+        </div>
 
         <footer class="rise rise-4 mt-6 text-center font-mono text-[11px] tracking-[0.25em] text-amber-200/40">
             Booster Engineering Team &middot; Your data never leaves the browser &middot; Generated locally as .xlsx
@@ -577,7 +745,7 @@ Bug 52340: Fix login issue on mobile"></textarea>
                     var nd = noiseBuf.getChannelData(0);
                     for (var n = 0; n < nd.length; n++) nd[n] = Math.random() * 2 - 1;
                 }
-                if (ctx.state === 'suspended') ctx.resume();
+                if (ctx.state === 'suspended') ctx.resume().catch(function () { /* blocked or closed */ });
                 return true;
             }
 
@@ -730,6 +898,7 @@ Bug 52340: Fix login issue on mobile"></textarea>
             // Browsers block audio before the first interaction, so the welcome
             // plays on load when allowed, otherwise on the first click/keypress.
             function maybeWelcome() {
+                if (document.body.classList.contains('gate-on')) return;   // wait until the gate is open
                 if (welcomed || !enabled || !ensureCtx()) return;
                 if (ctx.state === 'running') {
                     welcomed = true;
@@ -740,6 +909,37 @@ Bug 52340: Fix login issue on mobile"></textarea>
                     }).catch(function () { /* still blocked — retry on next interaction */ });
                 }
             }
+
+            // Sounds for the hero entrance: rising charge, impact, glass break
+            function playEntrance(impactAt, breakAt) {
+                if (!enabled || !ensureCtx()) return;
+                master.gain.value = 0.6;
+                for (var i = 0; i < 16; i++) {
+                    var p = i / 15;
+                    tone(70 + 330 * p * p, 90 + 420 * p * p, 0.16, 0.03 + 0.10 * p, 'sawtooth', p * (impactAt - 0.1), 500 + 1800 * p);
+                    if (i % 2) noiseHit(0.07, 0.05 + 0.12 * p, 'highpass', 2500, 0.7, p * (impactAt - 0.1));
+                }
+                tone(130, 28, 1.1, 0.55, 'sine', impactAt);
+                tone(65, 30, 1.3, 0.35, 'triangle', impactAt);
+                noiseHit(0.7, 0.40, 'lowpass', 700, 0.7, impactAt);
+                noiseHit(0.12, 0.25, 'bandpass', 2000, 0.8, impactAt);
+                for (var c = 0; c < 5; c++) noiseHit(0.03, 0.12, 'bandpass', 3000 + c * 400, 2, breakAt - 0.4 + c * 0.07);
+                noiseHit(0.5, 0.32, 'highpass', 3200, 0.7, breakAt);
+                tone(110, 35, 0.5, 0.35, 'sine', breakAt);
+                for (var s = 0; s < 14; s++) tone(2200 + Math.random() * 3800, 0, 0.18, 0.035, 'sine', breakAt + Math.random() * 0.6);
+            }
+            window.BoosterSfx = {
+                entrance: playEntrance,
+                welcome: function () { maybeWelcome(); },
+                stop: function () {                                  // entrance skipped: cut its sounds
+                    if (!ctx) return;
+                    var old = master;
+                    old.disconnect();
+                    ctx.close();
+                    ctx = null; master = null; noiseBuf = null; reverbSend = null; delaySend = null;
+                    welcomed = true;
+                }
+            };
 
             var fieldSel = 'input, select, textarea';
             document.addEventListener('focusin', function (e) {
@@ -812,45 +1012,103 @@ Bug 52340: Fix login issue on mobile"></textarea>
             }
         }
 
+        const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        // Split a line at commas that start another work item.
+        // Commas inside a title ("Fix login, signup") do not split.
+        function splitLine(line) {
+            const parts = line.split(/\s*,\s*(?=\[?\s*(?:Worked on\s+)?(?:Product Backlog Item|Technical Debt|Bug|Task)\s+\d+)/i);
+            const out = [];
+            parts.forEach(part => {
+                // "Task 51987, 52284" -> the plain numbers take the type before them
+                const m = part.match(/^(?:Worked on\s+)?(Product Backlog Item|Technical Debt|Bug|Task)\s+(\d+(?:\s*,\s*\d+)+)\s*,?$/i);
+                if (m) m[2].split(',').forEach(n => out.push(`${m[1]} ${n.trim()}`));
+                else out.push(part);
+            });
+            return out;
+        }
+
+        // One line = one entry. An entry holds one or more activities (comma separated).
         function parseWorkItems(text) {
-            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const items = [];
             const errors = [];
-            const seen = {};
             const typeRegex = /(Product Backlog Item|Technical Debt|Bug|Task)\s+(\d+)/i;
 
-            lines.forEach((line, index) => {
+            text.split(/\r?\n/).forEach((rawLine, index) => {
+                const line = rawLine.trim();
+                if (!line) return;
                 // Remove list numbering such as "2. "
-                const clean = line.replace(/^\d+[.)]\s+(?=[\[A-Za-z])/, '');
-                const match = clean.match(typeRegex);
-                if (!match) {
-                    errors.push(`Line ${index + 1}: no work item type and number found`);
-                    return;
-                }
-                const type = Object.keys(TYPE_LABELS).find(t => t.toLowerCase() === match[1].toLowerCase());
-                const number = match[2];
-                if (seen[number]) return;
-                seen[number] = true;
+                const cleanLine = line.replace(/^\d+[.)]\s+(?=[\[A-Za-z])/, '');
+                const activities = [];
+                const seen = new Set();
 
-                // Use the pasted link when present, otherwise build it from the number
-                const linkMatch = clean.match(/\]\((https?:\/\/[^)\s]+)\)/) || clean.match(/(https?:\/\/[^\s)\]]+)/);
-                const url = linkMatch ? linkMatch[1] : `https://dev.azure.com/booster-nz/Booster/_workitems/edit/${number}`;
+                splitLine(cleanLine).forEach(part => {
+                    const match = part.match(typeRegex);
+                    if (!match) {
+                        errors.push(`Line ${index + 1}: no work item type and number found (use the Manual Tasks tab for free text)`);
+                        return;
+                    }
+                    const type = Object.keys(TYPE_LABELS).find(t => t.toLowerCase() === match[1].toLowerCase());
+                    const number = match[2];
+                    if (seen.has(number)) return;
+                    seen.add(number);
 
-                const title = clean.replace(/\]\(https?:\/\/[^)]*\)/g, '').replace(/^\[/, '')
-                    .replace(typeRegex, '').replace(/^\s*:\s*/, '').trim();
+                    // Use the pasted link when present, otherwise build it from the number
+                    const linkMatch = part.match(/\]\((https?:\/\/[^)\s]+)\)/) || part.match(/(https?:\/\/[^\s)\],]+)/);
+                    const url = linkMatch ? linkMatch[1] : `https://dev.azure.com/booster-nz/Booster/_workitems/edit/${number}`;
 
-                items.push({
-                    type,
-                    number,
-                    title,
-                    url,
-                    activityText: `${TYPE_LABELS[type]} ${number}`,
-                    effort: null
+                    const title = part.replace(/\]\(https?:\/\/[^)]*\)/g, '').replace(/^\[/, '')
+                        .replace(/^Worked on\s+/i, '').replace(typeRegex, '')
+                        .replace(/^[\s:,]+|[\s,]+$/g, '');
+
+                    activities.push({ type, label: `${type} ${number}`, title, text: `${TYPE_LABELS[type]} ${number}`, url });
                 });
+
+                if (activities.length) items.push({ activities, effort: null });
             });
 
             return { items, errors };
         }
+
+        // Manual tasks: one line = one entry, commas separate tasks of the same day.
+        // Commas inside brackets, like "Review (API, UI)", do not split. No links.
+        function parseManualTasks(text) {
+            return text.split(/\r?\n/).map(line => {
+                const names = line.split(/,(?![^(]*\))/).map(t => t.trim()).filter(Boolean);
+                return {
+                    activities: [...new Set(names)].map(name => ({ type: 'Manual', label: 'Manual Task', title: name, text: name, url: null })),
+                    effort: null
+                };
+            }).filter(item => item.activities.length);
+        }
+
+        // ---- Tabs ----
+        function showTab(name) {
+            [['work', 'tabWork', 'panelWork'], ['manual', 'tabManual', 'panelManual']].forEach(([key, tabId, panelId]) => {
+                const on = key === name, tab = document.getElementById(tabId);
+                tab.setAttribute('aria-selected', on);
+                tab.tabIndex = on ? 0 : -1;
+                document.getElementById(panelId).classList.toggle('hidden', !on);
+            });
+        }
+
+        // Number of tasks typed in each tab
+        function updateTabCounts() {
+            const count = (items) => items.reduce((a, it) => a + it.activities.length, 0);
+            document.getElementById('countWork').textContent = count(parseWorkItems(document.getElementById('workItems').value).items);
+            document.getElementById('countManual').textContent = count(parseManualTasks(document.getElementById('manualTasks').value));
+        }
+
+        document.getElementById('tabWork').addEventListener('click', () => showTab('work'));
+        document.getElementById('tabManual').addEventListener('click', () => showTab('manual'));
+        document.querySelector('.task-tabs').addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            const next = document.getElementById('tabWork').getAttribute('aria-selected') === 'true' ? 'manual' : 'work';
+            showTab(next);
+            document.getElementById(next === 'work' ? 'tabWork' : 'tabManual').focus();
+        });
+        ['workItems', 'manualTasks'].forEach(id => document.getElementById(id).addEventListener('input', updateTabCounts));
 
         function getWorkingDays(year, month, period) {
             const days = [];
@@ -874,8 +1132,7 @@ Bug 52340: Fix login issue on mobile"></textarea>
             return `${mm}/${dd}/${yyyy}`;
         }
 
-        // Spread the work items over every working day (8 h each).
-        // Items with an effort keep it; items without share the remaining hours equally.
+        // Scale whole numbers so that they add up to target
         function scaleTo(values, target) {
             const sum = values.reduce((a, b) => a + b, 0);
             if (sum <= 0) return values.map(() => 0);
@@ -888,7 +1145,110 @@ Bug 52340: Fix login issue on mobile"></textarea>
             return out;
         }
 
+        // When days are shared out unevenly, the extra days go to the higher priority type first.
+        // Change the order here if needed. Entries of the same type keep the order they were pasted in.
+        const TYPE_PRIORITY = ["Product Backlog Item", "Bug", "Technical Debt", "Task"];
+
+        function byPriority(idxList, items) {
+            const rank = (i) => Math.min(...items[i].activities.map(a => {
+                const r = TYPE_PRIORITY.indexOf(a.type);
+                return r === -1 ? TYPE_PRIORITY.length : r;
+            }));
+            return idxList.slice().sort((a, b) => rank(a) - rank(b) || a - b);
+        }
+
+        // One row per working day, always 8 / 0 / 8
+        function makeDayRow(date, activities) {
+            return {
+                date,
+                projectName: FIXED_VALUES.projectName,
+                activities,
+                billedHours: 8,
+                nonBilledHours: 0,
+                totalHours: 8
+            };
+        }
+
+        // Entries fit in the working days:
+        // - a comma separated line is always 1 day (all its items on that day)
+        // - single entries share the remaining days and can run over several days
+        // Entered hours are converted to whole days (8 h = 1 day, minimum 1 day).
+        function distributeByDays(items, workingDays) {
+            const D = workingDays.length;
+            const notes = [];
+            const toDays = (it) => Math.max(1, Math.round(it.effort / 8));
+            const hasEffort = (it) => it.effort && it.effort > 0;
+            const days = new Array(items.length).fill(0);
+            const multi = [], single = [];
+            items.forEach((it, i) => (it.activities.length > 1 ? multi : single).push(i));
+            const sumOf = (idx) => idx.reduce((a, i) => a + days[i], 0);
+
+            // Comma separated lines
+            multi.forEach(i => days[i] = hasEffort(items[i]) ? toDays(items[i]) : 1);
+            if (sumOf(multi) > D - single.length) {
+                multi.forEach(i => days[i] = 1);
+                notes.push('Entered hours were more than the available days, so each comma separated line was set to 1 day.');
+            }
+            const left = D - sumOf(multi);
+
+            if (!single.length) {
+                // Only comma separated lines and not enough of them to fill the period
+                if (left > 0) {
+                    const order = byPriority(multi, items);
+                    for (let n = 0; n < left; n++) days[order[n % order.length]]++;
+                    notes.push('There are only ' + multi.length + ' comma separated line(s) for ' + D + ' working days, so some lines cover more than 1 day. Add more lines to keep each one to 1 day.');
+                }
+            } else {
+                // Single entries fill the remaining days
+                const fixedIdx = single.filter(i => hasEffort(items[i]));
+                const autoIdx = single.filter(i => !hasEffort(items[i]));
+                fixedIdx.forEach(i => days[i] = toDays(items[i]));
+                const applyScaled = (target) => {
+                    const sc = scaleTo(fixedIdx.map(i => days[i]), target);
+                    fixedIdx.forEach((i, k) => days[i] = sc[k]);
+                };
+                if (autoIdx.length) {
+                    if (sumOf(fixedIdx) > left - autoIdx.length) {
+                        applyScaled(Math.max(left - autoIdx.length, 0));
+                        notes.push('Entered hours were more than the available days and were scaled down.');
+                    }
+                    const rest = left - sumOf(fixedIdx);
+                    const per = Math.floor(rest / autoIdx.length);
+                    const extra = rest - per * autoIdx.length;
+                    byPriority(autoIdx, items).forEach((i, k) => days[i] = per + (k < extra ? 1 : 0));
+                } else if (sumOf(fixedIdx) !== left) {
+                    notes.push('Entered hours cover ' + (sumOf(fixedIdx) + D - left) + ' day(s) but this period has ' + D + ', so they were adjusted proportionally to cover every day.');
+                    applyScaled(left);
+                }
+            }
+
+            const result = [];
+            let di = 0;
+            items.forEach((it, i) => {
+                for (let k = 0; k < days[i] && di < D; k++) {
+                    result.push(makeDayRow(workingDays[di++], it.activities));
+                }
+            });
+            const none = days.filter(d => d === 0).length;
+            if (none) notes.push(none + ' entry(s) got no days.');
+            distributeItems.lastNotes = notes;
+            return result;
+        }
+
+        // More entries than working days: entries share days by hours,
+        // and each day lists everything that was worked on that day.
         function distributeByHours(items, workingDays) {
+            // No hours entered: every entry goes on one day only, so nothing is repeated
+            if (!items.some(it => it.effort > 0)) {
+                const lists = workingDays.map(() => []);
+                items.forEach((it, i) => {
+                    const list = lists[Math.floor(i * workingDays.length / items.length)];
+                    it.activities.forEach(a => { if (!list.some(x => x.text === a.text)) list.push(a); });
+                });
+                distributeItems.lastNotes = ['There are more entries than working days, so some days list several entries.'];
+                return workingDays.map((d, i) => makeDayRow(d, lists[i]));
+            }
+
             const U = 2;                       // half-hour units
             const DAY = 8 * U;
             const T = workingDays.length * DAY;
@@ -923,117 +1283,43 @@ Bug 52340: Fix login issue on mobile"></textarea>
                 sc.forEach((v, i) => units[i] = v);
             }
 
-            const result = [];
+            const perDay = workingDays.map(() => []);
             let di = 0, slot = DAY;
             items.forEach((it, i) => {
                 let u = units[i];
                 while (u > 0 && di < workingDays.length) {
                     const take = Math.min(u, slot);
-                    result.push({
-                        date: workingDays[di],
-                        projectName: FIXED_VALUES.projectName,
-                        activityName: it.activityText,
-                        activityUrl: it.url,
-                        billedHours: take / U,
-                        nonBilledHours: 0,
-                        totalHours: take / U
+                    it.activities.forEach(a => {
+                        if (!perDay[di].some(x => x.text === a.text)) perDay[di].push(a);
                     });
                     u -= take; slot -= take;
                     if (slot === 0) { di++; slot = DAY; }
                 }
             });
-            const noHours = items.filter((it, i) => units[i] === 0).length;
-            if (noHours) notes.push(noHours + ' item(s) got no hours because there are fewer hours than items.');
+            const noHours = units.filter(u => u === 0).length;
+            if (noHours) notes.push(noHours + ' entry(s) got no hours because there are fewer hours than entries.');
+            notes.push('There are more entries than working days, so some days list several entries.');
             distributeItems.lastNotes = notes;
-            return result;
-        }
-
-        // When days (merged cells) are shared out unevenly, the extra days go to the higher priority type first.
-        // Change the order here if needed. Items of the same type keep the order they were pasted in.
-        const TYPE_PRIORITY = ["Product Backlog Item", "Bug", "Technical Debt", "Task"];
-
-        function byPriority(idxList, items) {
-            const rank = (i) => {
-                const r = TYPE_PRIORITY.indexOf(items[i].type);
-                return r === -1 ? TYPE_PRIORITY.length : r;
-            };
-            return idxList.slice().sort((a, b) => rank(a) - rank(b) || a - b);
-        }
-
-        // Standard layout: one row per working day, always 8 / 0 / 8.
-        // A story fills as many consecutive days as it needs (its Activity cell is merged over them).
-        // Entered hours are converted to whole days (8 h = 1 day, minimum 1 day).
-        function distributeByDays(items, workingDays) {
-            const D = workingDays.length;
-            const notes = [];
-            const days = new Array(items.length).fill(0);
-            const fixedIdx = [], autoIdx = [];
-            items.forEach((it, i) => {
-                if (it.effort && it.effort > 0) { days[i] = Math.max(1, Math.round(it.effort / 8)); fixedIdx.push(i); }
-                else autoIdx.push(i);
-            });
-            let sumFixed = fixedIdx.reduce((a, i) => a + days[i], 0);
-
-            if (autoIdx.length) {
-                if (sumFixed > D - autoIdx.length) {
-                    const budget = Math.max(D - autoIdx.length, 0);
-                    const sc = scaleTo(fixedIdx.map(i => days[i]), budget);
-                    fixedIdx.forEach((i, k) => days[i] = sc[k]);
-                    notes.push('Entered hours were more than the available days and were scaled down.');
-                    sumFixed = fixedIdx.reduce((a, i) => a + days[i], 0);
-                }
-                const leftover = D - sumFixed;
-                const per = Math.floor(leftover / autoIdx.length);
-                const extra = leftover - per * autoIdx.length;
-                byPriority(autoIdx, items).forEach((i, k) => days[i] = per + (k < extra ? 1 : 0));
-            } else if (sumFixed !== D) {
-                const sc = scaleTo(days, D);
-                notes.push('Entered hours cover ' + sumFixed + ' day(s) but this period has ' + D + ', so they were adjusted proportionally to cover every day.');
-                sc.forEach((v, i) => days[i] = v);
-            }
-
-            const result = [];
-            let di = 0;
-            items.forEach((it, i) => {
-                for (let k = 0; k < days[i] && di < D; k++) {
-                    result.push({
-                        date: workingDays[di++],
-                        projectName: FIXED_VALUES.projectName,
-                        activityName: it.activityText,
-                        activityUrl: it.url,
-                        billedHours: 8,
-                        nonBilledHours: 0,
-                        totalHours: 8
-                    });
-                }
-            });
-            const none = days.filter(d => d === 0).length;
-            if (none) notes.push(none + ' item(s) got no days.');
-            distributeItems.lastNotes = notes;
-            return result;
+            return workingDays.map((d, i) => makeDayRow(d, perDay[i]));
         }
 
         function distributeItems(items, workingDays) {
-            if (items.length <= workingDays.length) return distributeByDays(items, workingDays);
+            return items.length <= workingDays.length
+                ? distributeByDays(items, workingDays)
+                : distributeByHours(items, workingDays);
+        }
 
-            // More work items than working days: some days list several items.
-            // The day's 8 hours are shown on its first row only.
-            const rows = distributeByHours(items, workingDays);
-            const notes = distributeItems.lastNotes || [];
-            let prevKey = null;
-            let dayTotal = 0, firstRow = null;
-            const close = () => { if (firstRow) { firstRow.billedHours = dayTotal; firstRow.nonBilledHours = 0; firstRow.totalHours = dayTotal; } };
-            rows.forEach(row => {
-                const key = formatDate(row.date);
-                if (key !== prevKey) { close(); firstRow = row; dayTotal = 0; prevKey = key; }
-                else { /* continuation row of the same day */ }
-                dayTotal += row.billedHours;
-                if (row !== firstRow) { row.billedHours = null; row.nonBilledHours = null; row.totalHours = null; }
+        // An entry that runs over several days is shown once, merged down.
+        // Returns the number of days each row covers (0 = covered by a row above).
+        function activitySpans(rows) {
+            const key = (row) => row.activities.map(a => a.text).join('\n');
+            const same = (a, b) => key(a) === key(b);
+            return rows.map((row, j) => {
+                if (j > 0 && same(rows[j - 1], row)) return 0;
+                let n = 1;
+                while (j + n < rows.length && same(row, rows[j + n])) n++;
+                return n;
             });
-            close();
-            notes.push('There are more work items than working days, so some days list several items. The 8 hours of such a day are shown on its first row.');
-            distributeItems.lastNotes = notes;
-            return rows;
         }
 
         function generatePreview() {
@@ -1043,47 +1329,52 @@ Bug 52340: Fix login issue on mobile"></textarea>
             document.getElementById('previewSection').classList.add('hidden');
             document.getElementById('downloadBtn').disabled = true;
 
+            const showError = (msg) => {
+                document.getElementById('parseError').textContent = msg;
+                document.getElementById('parseError').classList.remove('hidden');
+            };
+
             // Get form values
             const employee = document.getElementById('employee').value;
             const month = parseInt(document.getElementById('month').value);
             const year = parseInt(document.getElementById('year').value);
             const period = document.getElementById('period').value;
             const workItemsText = document.getElementById('workItems').value;
+            const manualText = document.getElementById('manualTasks').value;
             const includeEffort = document.getElementById('includeEffort').checked;
 
             // Validate
-            if (!employee || isNaN(month) || isNaN(year) || !period || !workItemsText.trim()) {
-                document.getElementById('parseError').textContent = 'Please fill all required fields.';
-                document.getElementById('parseError').classList.remove('hidden');
+            if (!employee || isNaN(month) || isNaN(year) || !period) {
+                showError('Please fill all required fields.');
+                return;
+            }
+            if (!workItemsText.trim() && !manualText.trim()) {
+                showError('Enter at least one work item or manual task.');
                 return;
             }
 
-            // Parse work items
-            const { items, errors } = parseWorkItems(workItemsText);
-
+            // Parse work items and manual tasks
+            const { items: workItems, errors } = parseWorkItems(workItemsText);
             if (errors.length > 0) {
-                document.getElementById('parseError').textContent = errors.join('; ');
-                document.getElementById('parseError').classList.remove('hidden');
+                showTab('work');
+                showError(errors.join('; '));
                 return;
             }
-
-            if (items.length === 0) {
-                document.getElementById('parseError').textContent = 'No valid work items found.';
-                document.getElementById('parseError').classList.remove('hidden');
-                return;
-            }
-
+            const manualItems = parseManualTasks(manualText);
+            const items = [...workItems, ...manualItems];
             parsedItems = items;
 
             // If effort is included, show preview with editable effort fields
             if (includeEffort) {
                 showEffortEntry(items, employee, month, year, period);
-            } else {
-                // Generate directly
-                generateTimesheet(items, employee, month, year, period);
+            } else if (!generateTimesheet(items, employee, month, year, period)) {
+                return;
             }
 
-            document.getElementById('parseSuccess').textContent = `Parsed ${items.length} work item(s) successfully.`;
+            const workCount = workItems.reduce((a, it) => a + it.activities.length, 0);
+            const manualCount = manualItems.reduce((a, it) => a + it.activities.length, 0);
+            document.getElementById('parseSuccess').textContent =
+                `Parsed ${workCount} work item(s) and ${manualCount} manual task(s) successfully.`;
             document.getElementById('parseSuccess').classList.remove('hidden');
         }
 
@@ -1091,12 +1382,13 @@ Bug 52340: Fix login issue on mobile"></textarea>
             const previewSection = document.getElementById('previewSection');
             const previewBody = document.getElementById('previewBody');
             previewBody.innerHTML = '';
+            document.getElementById('allocNote').classList.add('hidden');
 
             items.forEach((item, index) => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td><strong>${item.type} ${item.number}</strong></td>
-                    <td class="cell-left">${item.title}</td>
+                    <td><strong>${item.activities.map(a => escapeHtml(a.label)).join('<br>')}</strong></td>
+                    <td class="cell-left">${item.activities.map(a => escapeHtml(a.title)).join('<br>')}</td>
                     <td>
                         <input type="number" class="effort-input" id="effort-${index}" min="0" max="200" step="0.5"
                                placeholder="Hours"
@@ -1137,7 +1429,7 @@ Bug 52340: Fix login issue on mobile"></textarea>
                 err.classList.remove('hidden');
                 document.getElementById('previewSection').classList.add('hidden');
                 document.getElementById('downloadBtn').disabled = true;
-                return;
+                return false;
             }
             const rows = distributeItems(items, workingDays);
 
@@ -1149,38 +1441,21 @@ Bug 52340: Fix login issue on mobile"></textarea>
             note.classList.toggle('hidden', notes.length === 0);
 
             // Render preview table
-            renderPreviewTable(rows, employee, month, year, period);
+            renderPreviewTable(rows);
 
             document.getElementById('downloadBtn').disabled = false;
             document.getElementById('downloadBtn').onclick = downloadExcel;
             document.getElementById('downloadBtn').textContent = 'Download Excel';
+            return true;
         }
 
-        // Group chunks of the same day: one entry per working day
-        function groupByDay(rows) {
-            const groups = [];
-            rows.forEach(row => {
-                const key = formatDate(row.date);
-                const last = groups[groups.length - 1];
-                if (last && last.key === key) last.rows.push(row);
-                else groups.push({ key, date: row.date, rows: [row] });
-            });
-            groups.forEach(g => {
-                g.billed = g.rows.reduce((a, r) => a + (r.billedHours || 0), 0);
-                g.nonBilled = g.rows.reduce((a, r) => a + (r.nonBilledHours || 0), 0);
-                g.total = g.rows.reduce((a, r) => a + (r.totalHours || 0), 0);
-            });
-            return groups;
-        }
-
-        function renderPreviewTable(rows, employee, month, year, period) {
+        function renderPreviewTable(rows) {
             const previewSection = document.getElementById('previewSection');
             const previewBody = document.getElementById('previewBody');
             const table = document.getElementById('previewTable');
 
             // Restore normal headers
-            const headerRow = table.querySelector('thead tr');
-            headerRow.innerHTML = `
+            table.querySelector('thead tr').innerHTML = `
                 <th>Date</th>
                 <th>Project Name</th>
                 <th>Activity Name</th>
@@ -1190,42 +1465,23 @@ Bug 52340: Fix login issue on mobile"></textarea>
             `;
 
             previewBody.innerHTML = '';
+            const spans = activitySpans(rows);
+            const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
 
-            let totalBilled = 0, totalNonBilled = 0, totalHours = 0;
-
-            // How many rows each story covers (a story is shown once, merged down)
-            const spans = rows.map((row, j) => {
-                if (j > 0 && rows[j - 1].activityName === row.activityName) return 0;
-                let n = 1;
-                while (j + n < rows.length && rows[j + n].activityName === row.activityName) n++;
-                return n;
-            });
-            let flatIdx = 0;
-
-            groupByDay(rows).forEach(g => {
-                g.rows.forEach((row, i) => {
-                    const j = flatIdx++;
-                    const tr = document.createElement('tr');
-                    const activityCell = row.activityUrl
-                        ? `<a href="${row.activityUrl}" target="_blank">${row.activityName}</a>`
-                        : row.activityName;
-                    const span = g.rows.length;
-                    let html = '';
-                    if (i === 0) {
-                        html += `<td class="date-cell" rowspan="${span}">${g.key}</td>`;
-                        html += `<td rowspan="${span}">${row.projectName}</td>`;
-                    }
-                    if (spans[j] > 0) html += `<td class="activity-cell" rowspan="${spans[j]}">${activityCell}</td>`;
-                    const f1 = v => (v == null ? '' : v.toFixed(1));
-                    html += `<td>${f1(row.billedHours)}</td>`;
-                    html += `<td>${f1(row.nonBilledHours)}</td>`;
-                    html += `<td>${f1(row.totalHours)}</td>`;
-                    tr.innerHTML = html;
-                    previewBody.appendChild(tr);
-                });
-                totalBilled += g.billed;
-                totalNonBilled += g.nonBilled;
-                totalHours += g.total;
+            rows.forEach((row, j) => {
+                const tr = document.createElement('tr');
+                let html = `<td class="date-cell">${formatDate(row.date)}</td><td>${escapeHtml(row.projectName)}</td>`;
+                if (spans[j] > 0) {
+                    const list = row.activities.map(a => a.url
+                        ? `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.text)}</a>`
+                        : escapeHtml(a.text)).join('<br>');
+                    html += `<td class="activity-cell" rowspan="${spans[j]}">${list}</td>`;
+                }
+                html += `<td>${row.billedHours.toFixed(1)}</td>`;
+                html += `<td>${row.nonBilledHours.toFixed(1)}</td>`;
+                html += `<td>${row.totalHours.toFixed(1)}</td>`;
+                tr.innerHTML = html;
+                previewBody.appendChild(tr);
             });
 
             // Two empty rows (0 / 0 / 0) before the total
@@ -1240,9 +1496,9 @@ Bug 52340: Fix login issue on mobile"></textarea>
             totalRow.className = 'total-row';
             totalRow.innerHTML = `
                 <td colspan="3"><strong>Total Hours:</strong></td>
-                <td><strong>${totalBilled.toFixed(1)}</strong></td>
-                <td><strong>${totalNonBilled.toFixed(1)}</strong></td>
-                <td><strong>${totalHours.toFixed(1)}</strong></td>
+                <td><strong>${sum('billedHours').toFixed(1)}</strong></td>
+                <td><strong>${sum('nonBilledHours').toFixed(1)}</strong></td>
+                <td><strong>${sum('totalHours').toFixed(1)}</strong></td>
             `;
             previewBody.appendChild(totalRow);
 
@@ -1274,6 +1530,17 @@ Bug 52340: Fix login issue on mobile"></textarea>
         }
 
         const clone = (o) => JSON.parse(JSON.stringify(o || {}));
+
+        // Number of lines a text needs in the Activity column (about 38 characters wide)
+        function wrappedLines(text, width = 38) {
+            let lines = 1, used = 0;
+            String(text).split(/\s+/).forEach(word => {
+                if (used && used + 1 + word.length > width) { lines++; used = 0; }
+                used += (used ? 1 : 0) + word.length;
+                while (used > width) { lines++; used -= width; }
+            });
+            return lines;
+        }
 
         async function downloadExcel() {
             const btn = document.getElementById('downloadBtn');
@@ -1313,6 +1580,12 @@ Bug 52340: Fix login issue on mobile"></textarea>
                     return;
                 }
 
+                // Wide enough for "Worked on Product Backlog Item 12345" (D:E) and "Non Billed Hours" (G)
+                [[4, 18], [5, 18], [7, 17]].forEach(([c, w]) => {
+                    const col = ws.getColumn(c);
+                    col.width = Math.max(col.width || 0, w);
+                });
+
                 // Remember the look of one data row and of the total row
                 const COLS = 8;
                 const dataStyle = [], totalStyle = [];
@@ -1335,53 +1608,79 @@ Bug 52340: Fix login issue on mobile"></textarea>
                     for (let c = 1; c <= COLS; c++) ws.getCell(rr, c).value = null;
                 }
 
-                // One block per working day. A day with several work items spans several rows:
-                // Date and Project are merged down; Billed, Non Billed and Total stay one value per row, Activity has one row per item.
-                let r = protoRow;
+                // Excel allows one link per cell, so each activity gets its own cell. An entry is
+                // written as one block over all its days: its activities share the block's rows,
+                // and white lines between them make the block look like a single cell.
+                // Extra sheet rows are added only when an entry has more activities than days.
+                const LINE = 13.5, MIN_HEIGHT = dataHeight || 15.75;
+                const WHITE = { style: 'thin', color: { argb: 'FFFFFFFF' } };
+                const spans = activitySpans(rows);
                 const first = protoRow;
-                const dayTotals = [];
-                const storyRows = {};
-                groupByDay(rows).forEach(g => {
-                    const k = g.rows.length, end = r + k - 1;
-                    ws.mergeCells(r, 2, end, 3);                                            // Project B:C
-                    if (k > 1) {
-                        ws.mergeCells(r, 1, end, 1);                                        // Date
-                    }
-                    for (let i = 0; i < k; i++) {
-                        for (let c = 1; c <= COLS; c++) ws.getCell(r + i, c).style = clone(dataStyle[c - 1]);
-                        if (dataHeight) ws.getRow(r + i).height = dataHeight;
+                let r = protoRow;
+
+                // Merge cells but keep each cell's own borders
+                const merge = (r1, c1, r2, c2) => {
+                    const keep = [];
+                    for (let y = r1; y <= r2; y++) for (let x = c1; x <= c2; x++) keep.push([y, x, clone(ws.getCell(y, x).style)]);
+                    ws.mergeCells(r1, c1, r2, c2);
+                    keep.forEach(([y, x, st]) => { ws.getCell(y, x).style = st; });
+                };
+
+                rows.forEach((row, j) => {
+                    if (spans[j] === 0) return;                       // already written with its block
+                    const acts = row.activities, k = acts.length, N = spans[j];
+                    const perDay = Math.ceil(k / N);                  // sheet rows per day
+                    const R = N * perDay;                             // sheet rows in the block
+                    const startOf = (i) => Math.floor(i * R / k);     // first row of activity i
+
+                    // Cell formats
+                    for (let y = 0; y < R; y++) {
+                        for (let c = 1; c <= COLS; c++) {
+                            const style = clone(dataStyle[c - 1]);
+                            style.alignment = Object.assign({}, style.alignment, { vertical: 'middle' });
+                            if (c === 4 || c === 5) {
+                                style.border = Object.assign({}, style.border);
+                                if (y > 0) style.border.top = WHITE;
+                                if (y < R - 1) style.border.bottom = WHITE;
+                                if (k > 1) style.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+                            }
+                            if (c === 1) style.numFmt = 'mm/dd/yyyy';
+                            ws.getCell(r + y, c).style = style;
+                        }
                     }
 
-                    const d = g.date;
-                    const dc = ws.getCell(r, 1);
-                    dc.value = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000 + 25569; // Excel date serial
-                    dc.numFmt = 'mm/dd/yyyy';
-                    ws.getCell(r, 2).value = g.rows[0].projectName;
-                    g.rows.forEach((row, i) => {
-                        // A story is written once; its cell is merged down over every row it covers
-                        const st = storyRows[row.activityName];
-                        if (!st) {
-                            storyRows[row.activityName] = { first: r + i, last: r + i };
-                            const ac = ws.getCell(r + i, 4);
-                            if (row.activityUrl) {
-                                ac.value = { text: row.activityName, hyperlink: row.activityUrl };
-                                ac.font = Object.assign({}, ac.font, { color: { argb: 'FF1155CC' }, underline: true });
-                            } else {
-                                ac.value = row.activityName;
-                            }
+                    // Activities: one cell (D:E) each
+                    acts.forEach((a, i) => {
+                        const from = r + startOf(i), to = r + startOf(i + 1) - 1;
+                        const need = (wrappedLines(a.text) * LINE + (k > 1 ? 1 : 3)) / (to - from + 1);
+                        for (let y = from; y <= to; y++) ws.getRow(y).height = Math.max(need, MIN_HEIGHT / perDay);
+
+                        merge(from, 4, to, 5);
+                        const ac = ws.getCell(from, 4);
+                        if (a.url) {
+                            ac.value = { text: a.text, hyperlink: a.url };
+                            ac.font = Object.assign({}, ac.font, { color: { argb: 'FF1155CC' }, underline: true });
                         } else {
-                            st.last = r + i;
+                            ac.value = a.text;
+                            ac.font = Object.assign({}, ac.font, { color: { argb: 'FF000000' }, underline: false });
                         }
+                        // Keep the activities close together in the middle of a tall block
+                        if (k > 1 && i === 0) ac.alignment = Object.assign({}, ac.alignment, { vertical: 'bottom' });
+                        if (k > 1 && i === k - 1) ac.alignment = Object.assign({}, ac.alignment, { vertical: 'top' });
                     });
-                    g.rows.forEach((row, i) => {
-                        const rr = r + i;
-                        if (row.billedHours == null) return;   // continuation row of a day: no hours
-                        ws.getCell(rr, 6).value = row.billedHours;
-                        ws.getCell(rr, 7).value = row.nonBilledHours;
-                        ws.getCell(rr, 8).value = { formula: `F${rr}+G${rr}`, result: row.totalHours };
-                    });
-                    dayTotals.push(g);
-                    r = end + 1;
+
+                    // Date, project and hours: one value per day
+                    for (let n = 0; n < N; n++) {
+                        const day = rows[j + n], d = day.date, top = r + n * perDay, end = top + perDay - 1;
+                        ws.getCell(top, 1).value = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000 + 25569; // Excel date serial
+                        ws.getCell(top, 2).value = day.projectName;
+                        ws.getCell(top, 6).value = day.billedHours;
+                        ws.getCell(top, 7).value = day.nonBilledHours;
+                        ws.getCell(top, 8).value = { formula: `F${top}+G${top}`, result: day.totalHours };
+                        merge(top, 2, end, 3);
+                        if (perDay > 1) [1, 6, 7, 8].forEach(c => merge(top, c, end, c));
+                    }
+                    r += R;
                 });
 
                 // Two empty rows (0 / 0 / 0) before the total, as in the standard sheet
@@ -1396,22 +1695,16 @@ Bug 52340: Fix login issue on mobile"></textarea>
                     r++;
                 }
 
-                // Merge each story's Activity cell (D:E) over all the rows it spans
-                Object.keys(storyRows).forEach(name => {
-                    const st = storyRows[name];
-                    ws.mergeCells(st.first, 4, st.last, 5);
-                });
-
                 // Total row: sum of the day rows
                 const last = r - 1;
+                const sum = (key) => rows.reduce((a, row) => a + row[key], 0);
                 ws.mergeCells(r, 1, r, 5);
                 for (let c = 1; c <= COLS; c++) ws.getCell(r, c).style = clone(totalStyle[c - 1]);
                 if (totalHeight) ws.getRow(r).height = totalHeight;
-                const sum = (k) => dayTotals.reduce((a, g) => a + g[k], 0);
                 ws.getCell(r, 1).value = 'Total Hours:';
-                ws.getCell(r, 6).value = { formula: `SUM(F${first}:F${last})`, result: sum('billed') };
-                ws.getCell(r, 7).value = { formula: `SUM(G${first}:G${last})`, result: sum('nonBilled') };
-                ws.getCell(r, 8).value = { formula: `SUM(H${first}:H${last})`, result: sum('total') };
+                ws.getCell(r, 6).value = { formula: `SUM(F${first}:F${last})`, result: sum('billedHours') };
+                ws.getCell(r, 7).value = { formula: `SUM(G${first}:G${last})`, result: sum('nonBilledHours') };
+                ws.getCell(r, 8).value = { formula: `SUM(H${first}:H${last})`, result: sum('totalHours') };
 
                 const buf = await wb.xlsx.writeBuffer();
                 const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -1496,9 +1789,433 @@ Bug 52340: Fix login issue on mobile"></textarea>
         ['month', 'period'].forEach(id => document.getElementById(id).addEventListener('change', () => { renderLeave(); invalidatePreview(); }));
         document.getElementById('year').addEventListener('input', () => { renderLeave(); invalidatePreview(); });
 
-        // Set default year to current year
-        document.getElementById('year').value = new Date().getFullYear();
+        // Month, year and period come from today's date and are locked (disabled in the HTML).
+        // To let people choose them again, remove "disabled" from these three fields.
+        const today = new Date();
+        document.getElementById('month').value = String(today.getMonth());
+        document.getElementById('year').value = today.getFullYear();
+        document.getElementById('period').value = today.getDate() <= 15 ? '1' : '2';
         renderLeave();
+        updateTabCounts();
     </script>
+    <script>
+        // Background lightning: strikes now and then, and when a timesheet is generated
+        (function () {
+            var cv = document.getElementById('heroSky');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            var g = cv.getContext('2d');
+            var rnd = function (a, b) { return a + Math.random() * (b - a); };
+
+            function path(x1, y1, x2, y2, rough) {
+                var pts = [[x1, y1], [x2, y2]];
+                for (var off = rough; off > 3; off /= 2) {
+                    var next = [pts[0]];
+                    for (var k = 1; k < pts.length; k++) {
+                        next.push([(pts[k - 1][0] + pts[k][0]) / 2 + rnd(-off, off), (pts[k - 1][1] + pts[k][1]) / 2 + rnd(-off, off)], pts[k]);
+                    }
+                    pts = next;
+                }
+                return pts;
+            }
+
+            function strike(x, power) {
+                var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
+                var main = path(x, -10, x + rnd(-.1, .1) * W, H * rnd(.65, 1), H * .1);
+                var lines = [main];
+                for (var b = 0; b < 3; b++) {
+                    var m = main[Math.floor(main.length * rnd(.2, .7))];
+                    lines.push(path(m[0], m[1], m[0] + rnd(-.16, .16) * W, m[1] + rnd(.1, .3) * H, H * .04));
+                }
+                var start = performance.now();
+                (function fade(now) {
+                    var t = (now - start) / 520;
+                    g.clearRect(0, 0, W, H);
+                    if (t >= 1) return;
+                    var a = Math.max(0, (1 - t) * (t > .18 && t < .3 ? .25 : 1)) * power;      // flicker
+                    g.fillStyle = 'rgba(243,190,60,' + a * .07 + ')';
+                    g.fillRect(0, 0, W, H);
+                    [[12, 'rgba(217,150,20,', .18], [5, 'rgba(255,205,80,', .4], [1.8, 'rgba(255,250,225,', 1]].forEach(function (s) {
+                        g.strokeStyle = s[1] + s[2] * a + ')';
+                        lines.forEach(function (pts, n) {
+                            g.lineWidth = n ? s[0] * .5 : s[0];
+                            g.beginPath();
+                            pts.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+                            g.stroke();
+                        });
+                    });
+                    requestAnimationFrame(fade);
+                })(start);
+            }
+
+            // Strike in the side margins so the form stays easy to read
+            function side() { return window.innerWidth * (Math.random() < .5 ? rnd(.03, .14) : rnd(.86, .97)); }
+            (function ambient() {
+                setTimeout(function () {
+                    if (!document.hidden && !document.body.classList.contains('gate-on')) strike(side(), .7);
+                    ambient();
+                }, rnd(6000, 12000));
+            })();
+
+            var ok = document.getElementById('parseSuccess');
+            new MutationObserver(function () {
+                if (!ok.classList.contains('hidden')) strike(side(), 1);
+            }).observe(ok, { attributes: true, attributeFilter: ['class'] });
+        })();
+    </script>
+
+    <script>
+        // Email gate + hero entrance: charge -> impact -> name -> screen shatters into the page
+        (function () {
+            var gate = document.getElementById('gate');
+            var card = document.getElementById('gateCard');
+            var input = document.getElementById('gateEmail');
+            var error = document.getElementById('gateError');
+            var app = document.getElementById('app');
+            var sfx = window.BoosterSfx || { entrance: function () {}, welcome: function () {}, stop: function () {} };
+            var KEY = 'boosterTimesheetEmail';
+            var busy = false;
+
+            app.inert = true;
+            try { input.value = localStorage.getItem(KEY) || ''; } catch (e) { /* storage not available */ }
+            input.focus();
+            input.addEventListener('input', function () { error.textContent = ''; });
+
+            card.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (busy) return;
+                var email = input.value.trim();
+                var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+                var employee = valid ? employeeFrom(email) : null;
+                if (!employee) {
+                    error.textContent = !email ? 'Email ID is required.'
+                        : !valid ? 'Please enter a valid email ID.'
+                        : 'This email does not match any employee name.';
+                    card.style.animation = 'none';
+                    void card.offsetWidth;            // restart the shake
+                    card.style.animation = '';
+                    card.classList.add('deny');
+                    input.focus();
+                    return;
+                }
+                busy = true;
+                try { localStorage.setItem(KEY, email); } catch (e2) { /* storage not available */ }
+                input.blur();
+                document.getElementById('employee').value = employee;   // pre-select in the form
+
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { openApp(); return; }
+                try { heroEntrance(employee.toUpperCase(), openApp); } catch (e3) { openApp(); }
+            });
+
+            // Find the employee for an email. The names come from the Employee dropdown.
+            // First name is enough: chintan@, chintan.ranka@, ranka.chintan@, chintanranka@, chintanr@
+            function employeeFrom(email) {
+                var local = email.split('@')[0].split('+')[0].toLowerCase();
+                var words = local.split(/[^a-z]+/).filter(Boolean);
+                var joined = words.join('');
+                var names = Array.from(document.getElementById('employee').options)
+                    .map(function (o) { return o.value; }).filter(Boolean);
+                return names.find(function (name) {
+                    var parts = name.toLowerCase().split(/\s+/);
+                    var first = parts[0], last = parts[parts.length - 1];
+                    if (words.indexOf(first) !== -1) return true;
+                    if (joined.indexOf(first) !== 0) return false;
+                    var rest = joined.slice(first.length);
+                    return parts.slice(1).join('').indexOf(rest) === 0 || last.indexOf(rest) === 0;
+                }) || null;
+            }
+
+            function revealApp() {
+                gate.remove();
+                document.body.classList.remove('gate-on');
+                app.inert = false;
+            }
+
+            function openApp() {
+                if (gate.isConnected) revealApp();
+                var cv = document.getElementById('fxCanvas');
+                if (cv) cv.remove();
+                document.getElementById('workItems').focus({ preventScroll: true });
+            }
+
+            function heroEntrance(name, done) {
+                var IMPACT = 1.25, CRACK = 2.55, BREAK = 2.95, END = 4.3;      // seconds
+                var W = window.innerWidth, H = window.innerHeight;
+                var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                var cx = W / 2, cy = H / 2, diag = Math.hypot(W, H);
+                var rnd = function (a, b) { return a + Math.random() * (b - a); };
+                var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+                var easeOut = function (v) { return 1 - Math.pow(1 - clamp(v), 3); };
+
+                var cv = document.createElement('canvas');
+                cv.id = 'fxCanvas';
+                cv.width = W * dpr; cv.height = H * dpr;
+                document.body.appendChild(cv);
+                var g = cv.getContext('2d');
+
+                card.classList.remove('deny');
+                card.classList.add('implode');
+                sfx.entrance(IMPACT, BREAK);
+
+                // Energy streaks pulled into the core
+                var streaks = [];
+                for (var i = 0; i < 170; i++) {
+                    streaks.push({ a: rnd(0, 6.283), d: rnd(.35, .75) * diag, t: rnd(0, .75), l: rnd(.35, .5), w: rnd(1, 3), s: rnd(.5, 1.6) });
+                }
+                // Embers thrown out by the impact
+                var embers = [];
+                for (i = 0; i < 240; i++) {
+                    var ea = rnd(0, 6.283), ev = rnd(.1, 1) * diag * .9;
+                    embers.push({ x: Math.cos(ea) * ev, y: Math.sin(ea) * ev, l: rnd(.5, 1.5), r: rnd(1, 3.2) });
+                }
+
+                // Lightning: jagged line by midpoint displacement
+                function boltPath(x1, y1, x2, y2, rough) {
+                    var pts = [[x1, y1], [x2, y2]];
+                    for (var off = rough; off > 4; off /= 2) {
+                        var next = [pts[0]];
+                        for (var k = 1; k < pts.length; k++) {
+                            var p = pts[k - 1], q = pts[k];
+                            next.push([(p[0] + q[0]) / 2 + rnd(-off, off), (p[1] + q[1]) / 2 + rnd(-off, off)], q);
+                        }
+                        pts = next;
+                    }
+                    return pts;
+                }
+                function strokePath(pts, alpha) {
+                    [[16, 'rgba(217,150,20,', .16], [6, 'rgba(255,205,80,', .4], [2, 'rgba(255,250,225,', 1]].forEach(function (s) {
+                        g.lineWidth = s[0];
+                        g.strokeStyle = s[1] + (s[2] * alpha) + ')';
+                        g.beginPath();
+                        pts.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+                        g.stroke();
+                    });
+                }
+                var bolts = [], nextBolt = .2;
+                function addBolt(t) {
+                    var a = rnd(0, 6.283), x = cx + Math.cos(a) * diag * .6, y = cy + Math.sin(a) * diag * .6;
+                    var main = boltPath(x, y, cx, cy, diag * .07);
+                    bolts.push({ t: t, pts: main });
+                    var m = main[Math.floor(main.length * rnd(.3, .7))];
+                    bolts.push({ t: t, pts: boltPath(m[0], m[1], m[0] + rnd(-.2, .2) * W, m[1] + rnd(-.25, .25) * H, diag * .03) });
+                }
+
+                // The screen that shatters: dark backdrop + name
+                var plate = document.createElement('canvas');
+                plate.width = cv.width; plate.height = cv.height;
+                var pg = plate.getContext('2d');
+                pg.scale(dpr, dpr);
+                function drawBackdrop(c) {
+                    var b = c.createRadialGradient(cx, cy, 0, cx, cy, diag * .6);
+                    b.addColorStop(0, '#2c2008'); b.addColorStop(.5, '#0d0b07'); b.addColorStop(1, '#050506');
+                    c.fillStyle = b; c.fillRect(0, 0, W, H);
+                }
+                function drawTitle(c) {
+                    var font = function (s) { return '900 ' + s + 'px Orbitron, Inter, sans-serif'; };
+                    var size = Math.min(W * .11, 120);
+                    c.textAlign = 'center'; c.textBaseline = 'middle';
+                    c.font = font(size);
+                    var tw = c.measureText(name).width;
+                    if (tw > W * .88) { size *= W * .88 / tw; c.font = font(size); }
+                    var m = c.createLinearGradient(0, cy - size / 2, 0, cy + size / 2);
+                    m.addColorStop(0, '#fff8dc'); m.addColorStop(.45, '#f3cd5f'); m.addColorStop(.52, '#8a5a0c'); m.addColorStop(1, '#f7d774');
+                    c.shadowColor = 'rgba(243,190,60,.8)'; c.shadowBlur = 34;
+                    c.fillStyle = m; c.fillText(name, cx, cy);
+                    c.shadowBlur = 0;
+                    c.font = '700 ' + Math.max(11, Math.min(W * .02, 18)) + 'px JetBrains Mono, monospace';
+                    c.fillStyle = '#fde68a';
+                    c.fillText('P O W E R   U N L O C K E D', cx, cy + size * .5 + 34);
+                }
+                var title = document.createElement('canvas');
+                title.width = cv.width; title.height = cv.height;
+                var tg = title.getContext('2d');
+                tg.scale(dpr, dpr);
+                drawTitle(tg);
+                drawBackdrop(pg);
+                pg.drawImage(title, 0, 0, W, H);
+
+                // Glass shards: jittered rings and spokes around the centre
+                var SPOKES = 16, RINGS = [0, .07, .17, .31, .5, .78], grid = [];
+                var spoke = [];
+                for (i = 0; i < SPOKES; i++) spoke.push((i + rnd(-.3, .3)) / SPOKES * 6.283);
+                RINGS.forEach(function (rr, ri) {
+                    grid.push(spoke.map(function (a) {
+                        var d = ri ? diag * rr * rnd(.78, 1.26) : 0, aa = a + (ri ? rnd(-.14, .14) : 0);
+                        return [cx + Math.cos(aa) * d, cy + Math.sin(aa) * d];
+                    }));
+                });
+                var shards = [];
+                for (var ri = 1; ri < RINGS.length; ri++) {
+                    for (i = 0; i < SPOKES; i++) {
+                        var j = (i + 1) % SPOKES;
+                        var poly = ri === 1 ? [grid[0][i], grid[1][i], grid[1][j]]
+                                            : [grid[ri - 1][i], grid[ri][i], grid[ri][j], grid[ri - 1][j]];
+                        var mx = 0, my = 0;
+                        poly.forEach(function (p) { mx += p[0] / poly.length; my += p[1] / poly.length; });
+                        var dx = mx - cx, dy = my - cy, dl = Math.hypot(dx, dy) || 1, sp = rnd(.35, .8) * diag;
+                        shards.push({ poly: poly, mx: mx, my: my, vx: dx / dl * sp, vy: dy / dl * sp - rnd(0, .12) * H,
+                            rot: rnd(-2.6, 2.6), cross: Math.random() < .4, delay: (ri - 1) * .045 + rnd(0, .05), grow: rnd(-.5, .7) });
+                    }
+                }
+                function tracePoly(poly) {
+                    g.beginPath();
+                    poly.forEach(function (p, k) { if (k) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+                    g.closePath();
+                }
+
+                function glow(r, alpha) {
+                    if (r <= 0) return;
+                    var b = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+                    b.addColorStop(0, 'rgba(255,250,225,' + alpha + ')');
+                    b.addColorStop(.25, 'rgba(255,205,80,' + alpha * .6 + ')');
+                    b.addColorStop(1, 'rgba(217,140,20,0)');
+                    g.fillStyle = b; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+                }
+                function shockwave(p, width) {
+                    if (p <= 0 || p >= 1) return;
+                    g.lineWidth = width * (1 - p) + 1;
+                    g.strokeStyle = 'rgba(255,220,120,' + (1 - p) * .9 + ')';
+                    g.beginPath(); g.arc(cx, cy, easeOut(p) * diag * .65, 0, 6.283); g.stroke();
+                }
+
+                var start = null, finished = false;
+                function finish() {
+                    if (finished) return;
+                    finished = true;
+                    document.removeEventListener('keydown', onKey, true);
+                    done();
+                }
+                function skip() { sfx.stop(); finish(); }
+                function onKey(e) { if (e.key === 'Escape') skip(); }
+                document.addEventListener('keydown', onKey, true);
+                cv.addEventListener('pointerdown', skip);
+
+                function frame(now) {
+                    if (finished) return;
+                    if (start === null) start = now;
+                    var t = (now - start) / 1000;
+                    if (t >= END) { finish(); return; }
+                    try { draw(t); } catch (e) { finish(); return; }
+                    requestAnimationFrame(frame);
+                }
+
+                function draw(t) {
+                    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    g.globalCompositeOperation = 'source-over';
+                    g.globalAlpha = 1;
+                    g.clearRect(0, 0, W, H);
+
+                    // Screen shake
+                    var shake = t < IMPACT ? 5 * Math.pow(t / IMPACT, 3)
+                              : t < BREAK ? 24 * Math.exp(-(t - IMPACT) * 5)
+                              : 14 * Math.exp(-(t - BREAK) * 6);
+                    g.translate(rnd(-shake, shake), rnd(-shake, shake));
+
+                    if (t < BREAK) {
+                        if (t >= IMPACT) {
+                            drawBackdrop(g);
+                            // Light rays turning behind the name
+                            g.save();
+                            g.globalCompositeOperation = 'lighter';
+                            g.translate(cx, cy); g.rotate(t * .35);
+                            g.fillStyle = 'rgba(233,180,60,' + .07 * easeOut((t - IMPACT) * 2) + ')';
+                            for (var k = 0; k < 14; k++) {
+                                g.rotate(6.283 / 14);
+                                g.beginPath(); g.moveTo(0, 0); g.lineTo(diag, -diag * .07); g.lineTo(diag, diag * .07); g.fill();
+                            }
+                            g.restore();
+                            // Name slams in
+                            var p = clamp((t - IMPACT) / .28), s = 1 + 3.2 * Math.pow(1 - p, 3);
+                            g.save();
+                            g.globalAlpha = p;
+                            g.translate(cx, cy); g.scale(s, s); g.translate(-cx, -cy);
+                            g.drawImage(title, 0, 0, W, H);
+                            g.restore();
+                        }
+
+                        g.globalCompositeOperation = 'lighter';
+                        g.lineCap = 'round';
+                        if (t < IMPACT) {
+                            var c = t / IMPACT;
+                            glow(diag * (.05 + .28 * c * c) * rnd(.92, 1.08), .35 + .65 * c);
+                            streaks.forEach(function (o) {
+                                var q = (t - o.t) / o.l;
+                                if (q <= 0 || q >= 1) return;
+                                var d1 = o.d * (1 - q * q), d2 = Math.min(o.d, d1 + 30 + 120 * q), a1 = o.a + q * o.s, a2 = a1 - .05 * o.s;
+                                g.lineWidth = o.w;
+                                g.strokeStyle = 'rgba(255,214,110,' + q + ')';
+                                g.beginPath();
+                                g.moveTo(cx + Math.cos(a1) * d1, cy + Math.sin(a1) * d1);
+                                g.lineTo(cx + Math.cos(a2) * d2, cy + Math.sin(a2) * d2);
+                                g.stroke();
+                            });
+                        }
+                        // Lightning strikes, faster and faster until the impact
+                        if (t > nextBolt && t < IMPACT + .5) {
+                            addBolt(t);
+                            nextBolt = t + (t < IMPACT ? Math.max(.05, .2 - t * .12) : .12);
+                        }
+                        bolts = bolts.filter(function (b) { return t - b.t < .2; });
+                        bolts.forEach(function (b) { strokePath(b.pts, (1 - (t - b.t) / .2) * rnd(.6, 1)); });
+
+                        if (t >= IMPACT) {
+                            var e = t - IMPACT;
+                            shockwave(e / .8, 30);
+                            shockwave((e - .12) / .9, 12);
+                            embers.forEach(function (o) {
+                                if (e >= o.l) return;
+                                var q = easeOut(e / o.l);
+                                g.fillStyle = 'rgba(255,205,90,' + (1 - e / o.l) + ')';
+                                g.beginPath(); g.arc(cx + o.x * q, cy + o.y * q + 60 * e * e, o.r, 0, 6.283); g.fill();
+                            });
+                            g.globalCompositeOperation = 'source-over';
+                            g.fillStyle = 'rgba(255,248,225,' + .85 * Math.exp(-e * 7) + ')';
+                            g.fillRect(-40, -40, W + 80, H + 80);
+                        }
+                        // Cracks running out from the centre
+                        if (t > CRACK) {
+                            var reach = easeOut((t - CRACK) / (BREAK - CRACK)) * diag * .8;
+                            g.save();
+                            g.beginPath(); g.arc(cx, cy, reach, 0, 6.283); g.clip();
+                            g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,240,190,.9)';
+                            shards.forEach(function (o) {
+                                // Jagged cracks outwards, with only some cross cracks, like broken glass
+                                var q = o.poly;
+                                g.beginPath();
+                                g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]);
+                                if (o.cross) g.lineTo(q[2][0], q[2][1]);
+                                g.stroke();
+                            });
+                            g.restore();
+                        }
+                        return;
+                    }
+
+                    // The screen breaks and the page appears behind it
+                    if (gate.isConnected) { revealApp(); sfx.welcome(); }
+                    var b = t - BREAK;
+                    shards.forEach(function (o) {
+                        var q = Math.max(0, b - o.delay), life = 1 - clamp(q / 1.05);
+                        if (life <= 0) return;
+                        var z = Math.max(.1, 1 + o.grow * q);
+                        g.save();
+                        g.globalAlpha = Math.min(1, life * 1.8);
+                        g.translate(o.mx + o.vx * q, o.my + o.vy * q + H * .9 * q * q);
+                        g.rotate(o.rot * q); g.scale(z, z); g.translate(-o.mx, -o.my);
+                        tracePoly(o.poly);
+                        g.lineWidth = 2; g.strokeStyle = 'rgba(255,225,140,.9)'; g.stroke();
+                        g.clip();
+                        g.drawImage(plate, 0, 0, W, H);
+                        g.restore();
+                    });
+                    g.globalCompositeOperation = 'lighter';
+                    shockwave(b / .8, 18);
+                    glow(diag * .35, .6 * Math.exp(-b * 6));
+                }
+
+                requestAnimationFrame(frame);
+            }
+        })();
+    </script>
+
 </body>
 </html>
