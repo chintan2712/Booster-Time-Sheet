@@ -586,15 +586,15 @@
                     <button type="button" class="task-tab" role="tab" id="tabManual" aria-controls="panelManual" aria-selected="false" tabindex="-1">Manual Tasks <span class="tab-count" id="countManual">0</span></button>
                 </div>
                 <div id="panelWork" role="tabpanel" aria-labelledby="tabWork">
-                    <textarea id="workItems" aria-label="Azure DevOps work items" spellcheck="false" class="nice-scroll min-h-[190px] w-full resize-y rounded-b-lg border border-t-0 border-amber-500/30 bg-black/40 px-4 py-3 font-mono text-sm leading-relaxed text-amber-50 shadow-sm transition hover:border-amber-400/60 focus:bg-[#141419] focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20" placeholder="Task 51987, Product Backlog Item 52108, Product Backlog Item 52109
+                    <textarea id="workItems" aria-label="Azure DevOps work items" spellcheck="false" class="nice-scroll min-h-[190px] w-full resize-y rounded-b-lg border border-t-0 border-amber-500/30 bg-black/40 px-4 py-3 font-mono text-sm leading-relaxed text-amber-50 shadow-sm transition hover:border-amber-400/60 focus:bg-[#141419] focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20" placeholder="17: Task 51987, Product Backlog Item 52108, Client call
 Product Backlog Item 52324: [GfsgPartySyncJob] Use client PIR and RWT for Individual account holders
 Bug 52340: Fix login issue on mobile"></textarea>
                 </div>
                 <div id="panelManual" role="tabpanel" aria-labelledby="tabManual" class="hidden">
-                    <textarea id="manualTasks" aria-label="Manual tasks" class="nice-scroll min-h-[190px] w-full resize-y rounded-b-lg border border-t-0 border-amber-500/30 bg-black/40 px-4 py-3 font-mono text-sm leading-relaxed text-amber-50 shadow-sm transition hover:border-amber-400/60 focus:bg-[#141419] focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20" placeholder="Requirement gathering, Client call, Sprint planning
+                    <textarea id="manualTasks" aria-label="Manual tasks" class="nice-scroll min-h-[190px] w-full resize-y rounded-b-lg border border-t-0 border-amber-500/30 bg-black/40 px-4 py-3 font-mono text-sm leading-relaxed text-amber-50 shadow-sm transition hover:border-amber-400/60 focus:bg-[#141419] focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/20" placeholder="17: Requirement gathering, Client call
 Prepared BRD for party sync"></textarea>
                 </div>
-                <div class="mt-2 font-mono text-xs text-amber-200/50">Enter = new entry. Comma = several tasks on the same day. Both tabs go into the timesheet.</div>
+                <div class="mt-2 font-mono text-xs text-amber-200/50">Enter = new entry. Comma = several tasks on the same day. Start a line with a date, like <b class="text-amber-200">17:</b> to put it on that day. Both tabs go into the timesheet.</div>
 
                 <label for="includeEffort" class="group mt-4 flex cursor-pointer items-center gap-3 rounded-md bg-amber-500/10 px-4 py-3.5 ring-1 ring-amber-500/30 transition hover:bg-amber-500/20">
                     <input type="checkbox" id="includeEffort" onchange="toggleEffortInput()" class="h-5 w-5 shrink-0 cursor-pointer accent-amber-600 transition group-hover:scale-110">
@@ -1016,72 +1016,149 @@ Prepared BRD for party sync"></textarea>
         const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c =>
             ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-        // Split a line at commas that start another work item.
-        // Commas inside a title ("Fix login, signup") do not split.
-        function splitLine(line) {
-            const parts = line.split(/\s*,\s*(?=\[?\s*(?:Worked on\s+)?(?:Product Backlog Item|Technical Debt|Bug|Task)\s+\d+)/i);
-            const out = [];
-            parts.forEach(part => {
-                // "Task 51987, 52284" -> the plain numbers take the type before them
-                const m = part.match(/^(?:Worked on\s+)?(Product Backlog Item|Technical Debt|Bug|Task)\s+(\d+(?:\s*,\s*\d+)+)\s*,?$/i);
-                if (m) m[2].split(',').forEach(n => out.push(`${m[1]} ${n.trim()}`));
-                else out.push(part);
-            });
-            return out;
+        const ITEM_TYPE = '(Product Backlog Item|Technical Debt|Bug|Task)';
+
+        // "17: Task 51987, Client call" -> day 17 and the rest of the line. A time like "10:30" is not a date.
+        function readDay(line) {
+            const m = line.match(/^(\d{1,2})\s*:(?!\d)\s*/);
+            return m ? { day: parseInt(m[1], 10), text: line.slice(m[0].length) } : { day: null, text: line };
         }
 
-        // One line = one entry. An entry holds one or more activities (comma separated).
+        // Split free text at commas. Commas inside brackets, like "Review (API, UI)", do not split.
+        function splitText(text) {
+            return text.split(/,(?![^(]*\))/).map(t => t.trim()).filter(Boolean);
+        }
+
+        function manualActivity(text) {
+            return { type: 'Manual', label: 'Manual Task', title: text, text, url: null };
+        }
+
+        function workActivity(part) {
+            const typeRegex = new RegExp(ITEM_TYPE + '\\s+(\\d+)', 'i');
+            const match = part.match(typeRegex);
+            if (!match) return null;
+            const type = Object.keys(TYPE_LABELS).find(t => t.toLowerCase() === match[1].toLowerCase());
+            const number = match[2];
+
+            // Use the pasted link when present, otherwise build it from the number
+            const linkMatch = part.match(/\]\((https?:\/\/[^)\s]+)\)/) || part.match(/(https?:\/\/[^\s)\],]+)/);
+            const url = linkMatch ? linkMatch[1] : `https://dev.azure.com/booster-nz/Booster/_workitems/edit/${number}`;
+
+            const title = part.replace(/\]\(https?:\/\/[^)]*\)/g, '').replace(/^\[/, '')
+                .replace(/^Worked on\s+/i, '').replace(typeRegex, '')
+                .replace(/^[\s:,]+|[\s,]+$/g, '');
+
+            return { type, label: `${type} ${number}`, title, text: `${TYPE_LABELS[type]} ${number}`, url };
+        }
+
+        // The same task twice in one line is listed once
+        function unique(activities) {
+            return activities.filter((a, i) => activities.findIndex(b => b.text === a.text) === i);
+        }
+
+        // Work Items tab. One line = one entry with one or more activities (comma separated).
+        // - A comma before another work item always splits.
+        // - A comma straight after a number splits too: "Task 51987, 52284, Client call".
+        // - Commas inside a title ("Bug 5: Fix login, signup") do not split.
         function parseWorkItems(text) {
             const items = [];
             const errors = [];
-            const typeRegex = /(Product Backlog Item|Technical Debt|Bug|Task)\s+(\d+)/i;
+            const beforeItem = new RegExp('\\s*,\\s*(?=\\[?\\s*(?:Worked on\\s+)?' + ITEM_TYPE.replace('(', '(?:') + '\\s+\\d+)', 'i');
+            const numbersOnly = new RegExp('^(?:Worked on\\s+)?' + ITEM_TYPE + '\\s+(\\d+(?:\\s*,\\s*\\d+(?=\\s*(?:,|$)))*)\\s*(?:,\\s*(.*))?$', 'i');
 
             text.split(/\r?\n/).forEach((rawLine, index) => {
-                const line = rawLine.trim();
-                if (!line) return;
+                if (!rawLine.trim()) return;
+                const where = `Work Items line ${index + 1}`;
+                const { day, text: rest } = readDay(rawLine.trim());
                 // Remove list numbering such as "2. "
-                const cleanLine = line.replace(/^\d+[.)]\s+(?=[\[A-Za-z])/, '');
-                const activities = [];
-                const seen = new Set();
+                const line = rest.replace(/^\d+[.)]\s+(?=[\[A-Za-z])/, '');
+                const activities = [], free = [];
 
-                splitLine(cleanLine).forEach(part => {
-                    const match = part.match(typeRegex);
-                    if (!match) {
-                        errors.push(`Line ${index + 1}: no work item type and number found (use the Manual Tasks tab for free text)`);
+                line.split(beforeItem).forEach(part => {
+                    const m = part.match(numbersOnly);
+                    if (m) {
+                        m[2].split(',').forEach(n => activities.push(workActivity(`${m[1]} ${n.trim()}`)));
+                        splitText(m[3] || '').forEach(t => { free.push(t); activities.push(manualActivity(t)); });
                         return;
                     }
-                    const type = Object.keys(TYPE_LABELS).find(t => t.toLowerCase() === match[1].toLowerCase());
-                    const number = match[2];
-                    if (seen.has(number)) return;
-                    seen.add(number);
-
-                    // Use the pasted link when present, otherwise build it from the number
-                    const linkMatch = part.match(/\]\((https?:\/\/[^)\s]+)\)/) || part.match(/(https?:\/\/[^\s)\],]+)/);
-                    const url = linkMatch ? linkMatch[1] : `https://dev.azure.com/booster-nz/Booster/_workitems/edit/${number}`;
-
-                    const title = part.replace(/\]\(https?:\/\/[^)]*\)/g, '').replace(/^\[/, '')
-                        .replace(/^Worked on\s+/i, '').replace(typeRegex, '')
-                        .replace(/^[\s:,]+|[\s,]+$/g, '');
-
-                    activities.push({ type, label: `${type} ${number}`, title, text: `${TYPE_LABELS[type]} ${number}`, url });
+                    const item = workActivity(part);
+                    if (item) activities.push(item);
+                    else splitText(part).forEach(t => { free.push(t); activities.push(manualActivity(t)); });
                 });
 
-                if (activities.length) items.push({ activities, effort: null });
+                const hasItem = activities.some(a => a.type !== 'Manual');
+                const typo = free.find(t => /\b\d{5,}\b/.test(t));      // a number without a known type
+                if (typo) {
+                    errors.push(`${where}: check the work item type in "${typo}"`);
+                } else if (!activities.length) {
+                    errors.push(`${where}: no task after the date`);
+                } else if (!hasItem && day === null) {
+                    errors.push(`${where}: no work item type and number found (use the Manual Tasks tab for free text)`);
+                } else {
+                    items.push({ activities: unique(activities), effort: null, day, where });
+                }
             });
 
             return { items, errors };
         }
 
-        // Manual tasks: one line = one entry, commas separate tasks of the same day.
-        // Commas inside brackets, like "Review (API, UI)", do not split. No links.
+        // Manual Tasks tab. One line = one entry, commas separate tasks of the same day.
+        // "Task 51987" written here becomes a work item with its link; everything else is used as typed.
         function parseManualTasks(text) {
-            return text.split(/\r?\n/).map(line => {
-                const names = line.split(/,(?![^(]*\))/).map(t => t.trim()).filter(Boolean);
-                return {
-                    activities: [...new Set(names)].map(name => ({ type: 'Manual', label: 'Manual Task', title: name, text: name, url: null })),
-                    effort: null
-                };
-            }).filter(item => item.activities.length);
+            const items = [];
+            const errors = [];
+            const isItem = new RegExp('^\\[?(?:Worked on\\s+)?' + ITEM_TYPE + '\\s+\\d+\\s*(?:$|:|\\])', 'i');
+
+            text.split(/\r?\n/).forEach((rawLine, index) => {
+                const where = `Manual Tasks line ${index + 1}`;
+                const { day, text: rest } = readDay(rawLine.trim());
+                let lastType = null;
+                const activities = splitText(rest).map(part => {
+                    const item = isItem.test(part) ? workActivity(part)
+                        : lastType && /^\d{4,}$/.test(part) ? workActivity(`${lastType} ${part}`) : null;
+                    lastType = item ? item.type : null;
+                    return item || manualActivity(part);
+                });
+                if (activities.length) items.push({ activities: unique(activities), effort: null, day, where });
+                else if (day !== null) errors.push(`${where}: no task after the date`);
+            });
+
+            return { items, errors };
+        }
+
+        // Check the dates written in the lines. Lines with the same date become one entry, also across the two tabs.
+        function resolveDates(items, year, month, period) {
+            const errors = [];
+            const byDay = {};
+            const out = [];
+            const working = getWorkingDays(year, month, period);
+            const from = period === '1' ? 1 : 16;
+            const to = period === '1' ? 15 : new Date(year, month + 1, 0).getDate();
+
+            items.forEach(item => {
+                if (item.day === null) { out.push(item); return; }
+                const date = new Date(year, month, item.day);
+                const shown = item.day + ' ' + new Date(year, month, 1).toLocaleString('en-US', { month: 'long' });
+                if (item.day < from || item.day > to) {
+                    errors.push(`${item.where}: date ${item.day} is not in this period (${from} to ${to})`);
+                } else if (!working.some(d => isoOf(d) === isoOf(date))) {
+                    errors.push(`${item.where}: ${shown} is a ${date.getDay() === 0 ? 'Sunday' : 'Saturday'}`);
+                } else if (leaveDates.has(isoOf(date))) {
+                    errors.push(`${item.where}: ${shown} is selected as leave or public holiday`);
+                } else if (byDay[item.day]) {
+                    byDay[item.day].activities = unique([...byDay[item.day].activities, ...item.activities]);
+                } else {
+                    byDay[item.day] = { activities: item.activities, effort: null, day: item.day, where: item.where };
+                    out.push(byDay[item.day]);
+                }
+            });
+
+            const open = working.filter(d => !leaveDates.has(isoOf(d)) && !byDay[d.getDate()]).length;
+            const undated = out.filter(it => it.day === null);
+            if (!errors.length && undated.length && !open && Object.keys(byDay).length) {
+                errors.push(`Every working day already has a date line, so there is no day left for ${undated.map(it => it.where).join(', ')}`);
+            }
+            return { items: out, errors };
         }
 
         // ---- Tabs ----
@@ -1098,7 +1175,7 @@ Prepared BRD for party sync"></textarea>
         function updateTabCounts() {
             const count = (items) => items.reduce((a, it) => a + it.activities.length, 0);
             document.getElementById('countWork').textContent = count(parseWorkItems(document.getElementById('workItems').value).items);
-            document.getElementById('countManual').textContent = count(parseManualTasks(document.getElementById('manualTasks').value));
+            document.getElementById('countManual').textContent = count(parseManualTasks(document.getElementById('manualTasks').value).items);
         }
 
         document.getElementById('tabWork').addEventListener('click', () => showTab('work'));
@@ -1218,7 +1295,7 @@ Prepared BRD for party sync"></textarea>
                     const extra = rest - per * autoIdx.length;
                     byPriority(autoIdx, items).forEach((i, k) => days[i] = per + (k < extra ? 1 : 0));
                 } else if (sumOf(fixedIdx) !== left) {
-                    notes.push('Entered hours cover ' + (sumOf(fixedIdx) + D - left) + ' day(s) but this period has ' + D + ', so they were adjusted proportionally to cover every day.');
+                    notes.push('Entered hours cover ' + (sumOf(fixedIdx) + D - left) + ' day(s) but ' + D + ' day(s) are available, so they were adjusted proportionally to cover every day.');
                     applyScaled(left);
                 }
             }
@@ -1280,7 +1357,7 @@ Prepared BRD for party sync"></textarea>
                 if (odd) units[autoIdx[autoIdx.length - 1]] += odd;
             } else if (sumFixed !== T) {
                 const sc = scaleTo(units, T);
-                notes.push('Entered hours add up to ' + (sumFixed / U) + ' h but this period has ' + (T / U) + ' h, so they were adjusted proportionally to cover every day.');
+                notes.push('Entered hours add up to ' + (sumFixed / U) + ' h but ' + (T / U) + ' h are available, so they were adjusted proportionally to cover every day.');
                 sc.forEach((v, i) => units[i] = v);
             }
 
@@ -1304,10 +1381,23 @@ Prepared BRD for party sync"></textarea>
             return workingDays.map((d, i) => makeDayRow(d, perDay[i]));
         }
 
+        // Lines with a date go on exactly that day, the other lines share the remaining days
         function distributeItems(items, workingDays) {
-            return items.length <= workingDays.length
-                ? distributeByDays(items, workingDays)
-                : distributeByHours(items, workingDays);
+            const dated = items.filter(it => it.day !== null);
+            const open = items.filter(it => it.day === null);
+            const openDays = workingDays.filter(d => !dated.some(it => it.day === d.getDate()));
+
+            distributeItems.lastNotes = [];
+            const rows = !open.length ? []
+                : open.length <= openDays.length ? distributeByDays(open, openDays)
+                : distributeByHours(open, openDays);
+
+            if (!open.length && openDays.length) {
+                distributeItems.lastNotes.push('No task for ' + openDays.map(formatDate).join(', ')
+                    + ', so ' + (openDays.length === 1 ? 'this day is' : 'these days are') + ' not in the timesheet. Add a line for each missing day, or add a line without a date to fill them.');
+            }
+            dated.forEach(it => rows.push(makeDayRow(workingDays.find(d => d.getDate() === it.day), it.activities)));
+            return rows.sort((a, b) => a.date - b.date);
         }
 
         // An entry that runs over several days is shown once, merged down.
@@ -1355,14 +1445,16 @@ Prepared BRD for party sync"></textarea>
             }
 
             // Parse work items and manual tasks
-            const { items: workItems, errors } = parseWorkItems(workItemsText);
+            const work = parseWorkItems(workItemsText);
+            const manual = parseManualTasks(manualText);
+            const resolved = resolveDates([...work.items, ...manual.items], year, month, period);
+            const errors = [...work.errors, ...manual.errors, ...resolved.errors];
             if (errors.length > 0) {
-                showTab('work');
+                showTab(errors[0].startsWith('Manual') ? 'manual' : 'work');
                 showError(errors.join('; '));
                 return;
             }
-            const manualItems = parseManualTasks(manualText);
-            const items = [...workItems, ...manualItems];
+            const items = resolved.items;
             parsedItems = items;
 
             // If effort is included, show preview with editable effort fields
@@ -1372,8 +1464,9 @@ Prepared BRD for party sync"></textarea>
                 return;
             }
 
-            const workCount = workItems.reduce((a, it) => a + it.activities.length, 0);
-            const manualCount = manualItems.reduce((a, it) => a + it.activities.length, 0);
+            const all = items.flatMap(it => it.activities);
+            const manualCount = all.filter(a => a.type === 'Manual').length;
+            const workCount = all.length - manualCount;
             document.getElementById('parseSuccess').textContent =
                 `Parsed ${workCount} work item(s) and ${manualCount} manual task(s) successfully.`;
             document.getElementById('parseSuccess').classList.remove('hidden');
@@ -1390,10 +1483,10 @@ Prepared BRD for party sync"></textarea>
                 row.innerHTML = `
                     <td><strong>${item.activities.map(a => escapeHtml(a.label)).join('<br>')}</strong></td>
                     <td class="cell-left">${item.activities.map(a => escapeHtml(a.title)).join('<br>')}</td>
-                    <td>
+                    <td>${item.day !== null ? `8 h on ${formatDate(new Date(year, month, item.day))}` : `
                         <input type="number" class="effort-input" id="effort-${index}" min="0" max="200" step="0.5"
                                placeholder="Hours"
-                               onchange="updateEffort(${index}, this.value)">
+                               onchange="updateEffort(${index}, this.value)">`}
                     </td>
                 `;
                 previewBody.appendChild(row);
