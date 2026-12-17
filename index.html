@@ -1024,9 +1024,9 @@ Prepared BRD for party sync"></textarea>
             return m ? { day: parseInt(m[1], 10), text: line.slice(m[0].length) } : { day: null, text: line };
         }
 
-        // Split free text at commas. Commas inside brackets, like "Review (API, UI)", do not split.
+        // Split text at commas. Commas inside brackets, like "Review (API, UI)", do not split.
         function splitText(text) {
-            return text.split(/,(?![^(]*\))/).map(t => t.trim()).filter(Boolean);
+            return text.split(/,(?![^(\[]*[)\]])/).map(t => t.trim()).filter(Boolean);
         }
 
         function manualActivity(text) {
@@ -1059,7 +1059,8 @@ Prepared BRD for party sync"></textarea>
         // Work Items tab. One line = one entry with one or more activities (comma separated).
         // - A comma before another work item always splits.
         // - A comma straight after a number splits too: "Task 51987, 52284, Client call".
-        // - Commas inside a title ("Bug 5: Fix login, signup") do not split.
+        // - A comma after a title splits as well: "Bug 5: Fix login, Client call". These tasks are
+        //   listed in the success message, because a comma could also belong to the title itself.
         function parseWorkItems(text) {
             const items = [];
             const errors = [];
@@ -1072,7 +1073,7 @@ Prepared BRD for party sync"></textarea>
                 const { day, text: rest } = readDay(rawLine.trim());
                 // Remove list numbering such as "2. "
                 const line = rest.replace(/^\d+[.)]\s+(?=[\[A-Za-z])/, '');
-                const activities = [], free = [];
+                const activities = [], free = [], afterTitle = [];
 
                 line.split(beforeItem).forEach(part => {
                     const m = part.match(numbersOnly);
@@ -1081,9 +1082,14 @@ Prepared BRD for party sync"></textarea>
                         splitText(m[3] || '').forEach(t => { free.push(t); activities.push(manualActivity(t)); });
                         return;
                     }
-                    const item = workActivity(part);
-                    if (item) activities.push(item);
-                    else splitText(part).forEach(t => { free.push(t); activities.push(manualActivity(t)); });
+                    let found = false;
+                    splitText(part).forEach(t => {
+                        const item = found ? null : workActivity(t);
+                        if (item) { found = true; activities.push(item); return; }
+                        if (found) afterTitle.push(t);
+                        free.push(t);
+                        activities.push(manualActivity(t));
+                    });
                 });
 
                 const hasItem = activities.some(a => a.type !== 'Manual');
@@ -1095,7 +1101,7 @@ Prepared BRD for party sync"></textarea>
                 } else if (!hasItem && day === null) {
                     errors.push(`${where}: no work item type and number found (use the Manual Tasks tab for free text)`);
                 } else {
-                    items.push({ activities: unique(activities), effort: null, day, where });
+                    items.push({ activities: unique(activities), effort: null, day, where, afterTitle });
                 }
             });
 
@@ -1464,11 +1470,13 @@ Prepared BRD for party sync"></textarea>
                 return;
             }
 
+            const afterTitle = work.items.flatMap(it => it.afterTitle);
             const all = items.flatMap(it => it.activities);
             const manualCount = all.filter(a => a.type === 'Manual').length;
             const workCount = all.length - manualCount;
             document.getElementById('parseSuccess').textContent =
-                `Parsed ${workCount} work item(s) and ${manualCount} manual task(s) successfully.`;
+                `Parsed ${workCount} work item(s) and ${manualCount} manual task(s) successfully.`
+                + (afterTitle.length ? ` Read as manual tasks: ${afterTitle.join('; ')}. If this is part of a work item title, remove the comma.` : '');
             document.getElementById('parseSuccess').classList.remove('hidden');
         }
 
